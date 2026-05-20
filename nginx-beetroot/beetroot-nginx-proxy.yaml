@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beet-proxy
+  namespace: beetroot-nginx-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: beet-proxy
+  template:
+    metadata:
+      labels:
+        app: beet-proxy
+    spec:
+      containers:
+        - name: beet-proxy-container
+          image: registry.internal.uia.no/ikt210-g-24h-skyinfrastruktur/labgroup21/exercise-02-deploy-k8s-manifest:latest
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      imagePullSecrets:
+        - name: gitlab-registry-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: beet-proxy-service
+  namespace: beetroot-nginx-proxy
+spec:
+  selector:
+    app: beet-proxy
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP

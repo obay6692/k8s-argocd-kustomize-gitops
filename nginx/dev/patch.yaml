@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  template:
+    spec:
+      volumes:
+        - name: index-html
+          configMap:
+            name: nginx-index
+            items:
+              - key: index.html
+                path: index.html
+      containers:
+        - name: nginx
+          volumeMounts:
+            - name: index-html
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
